@@ -7,7 +7,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "flight:assets": "node scripts/flight-assets.mjs",
+    "test": "node --experimental-strip-types --test tests/flight.test.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "latest",

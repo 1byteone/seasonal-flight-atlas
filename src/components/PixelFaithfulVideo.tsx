@@ -78,7 +78,7 @@ export const PixelFaithfulVideo = forwardRef<PixelFaithfulVideoHandle, PixelFait
     setDuration(Math.max(0, resolvedEnd - start))
     video.currentTime = Math.min(start, Math.max(0, video.duration - 0.05))
     setIsReady(true)
-    if (autoplay) void video.play()
+    if (autoplay) void video.play().catch(() => setIsPlaying(false))
   }
 
   const handleTimeUpdate = () => {
@@ -89,7 +89,7 @@ export const PixelFaithfulVideo = forwardRef<PixelFaithfulVideoHandle, PixelFait
     if (end && video.currentTime >= resolvedEnd - 0.06) {
       if (loopSegment) {
         video.currentTime = start
-        void video.play()
+        void video.play().catch(() => setIsPlaying(false))
       } else {
         video.pause()
         onSegmentEnd?.()
@@ -106,7 +106,7 @@ export const PixelFaithfulVideo = forwardRef<PixelFaithfulVideoHandle, PixelFait
   const togglePlay = () => {
     const video = videoRef.current
     if (!video || !isReady) return
-    if (video.paused) void video.play()
+    if (video.paused) void video.play().catch(() => setIsPlaying(false))
     else video.pause()
   }
 
@@ -145,12 +145,12 @@ export const PixelFaithfulVideo = forwardRef<PixelFaithfulVideoHandle, PixelFait
         <button type="button" className="control-button control-button--main" onClick={togglePlay} aria-label={isPlaying ? '暂停视频' : '播放视频'} title={isPlaying ? '暂停' : '播放'} disabled={!isReady}>
           {isPlaying ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
         </button>
-        <button type="button" className="control-button" onClick={() => { if (videoRef.current) { videoRef.current.currentTime = start; setProgress(0); void videoRef.current.play() } }} aria-label="重播" title="重播" disabled={!isReady}><RotateCcw size={15} /></button>
+        <button type="button" className="control-button" onClick={() => { if (videoRef.current) { videoRef.current.currentTime = start; setProgress(0); void videoRef.current.play().catch(() => setIsPlaying(false)) } }} aria-label="重播" title="重播" disabled={!isReady}><RotateCcw size={15} /></button>
         <input className="video-scrubber" type="range" min="0" max="1" step="0.001" value={progress} onChange={(event) => handleSeek(event.target.value)} aria-label="视频进度" disabled={!isReady} />
         <span className="video-time">{formatTime(seconds)} / {formatTime(duration)}</span>
-        <button type="button" className={`control-button control-button--sound ${musicPlaying ? 'is-audible' : ''}`} onClick={onToggleMusic} aria-pressed={musicEnabled} aria-label={musicEnabled ? '关闭背景音乐' : '开启背景音乐'} title={musicEnabled ? '关闭背景音乐' : '开启背景音乐'}>
+        {onToggleMusic && <button type="button" className={`control-button control-button--sound ${musicPlaying ? 'is-audible' : ''}`} onClick={onToggleMusic} aria-pressed={musicEnabled} aria-label={musicEnabled ? '关闭背景音乐' : '开启背景音乐'} title={musicEnabled ? '关闭背景音乐' : '开启背景音乐'}>
           {musicEnabled ? <Volume2 size={14} /> : <VolumeX size={14} />}
-        </button>
+        </button>}
       </div>
     </div>
   )

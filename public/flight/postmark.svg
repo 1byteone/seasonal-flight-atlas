@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 172 88" fill="none" stroke="#425e52" stroke-width="1.4">
+  <g transform="rotate(-12 46 44)">
+    <circle cx="46" cy="44" r="39"/>
+    <circle cx="46" cy="44" r="35.5" stroke-width=".85"/>
+    <circle cx="46" cy="44" r="27" stroke-dasharray="1.5 3"/>
+    <path fill="#425e52" stroke="none" d="M20 44Q32 36 44 42Q46 32 48 42Q62 37 72 44Q56 43 49 47L46 54L43 47Q34 43 20 44"/>
+    <circle cx="55" cy="31" r="4.4"/>
+    <path d="M39 61h14M42 64h8"/>
+  </g>
+  <path id="wave" d="M79 30c15 0 15-8 30-8s15 8 30 8s15-8 30-8"/>
+  <use href="#wave" y="8"/><use href="#wave" y="16"/><use href="#wave" y="24"/><use href="#wave" y="32"/>
+</svg>
