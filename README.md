@@ -2,7 +2,15 @@
 
 跟随白鸟，沿八条水彩航线飞过河流、牧场和水田。穿过三个观测光圈，手帐就会收录一张当时的风景明信片。切换到「影像放映」可以观看对应的原片。
 
-[观看 90 秒宣传片（MP4）](docs/screenshots/seasonal-flight-trailer.mp4) · [下载可编辑的离线 HTML](public/trailer/index.html) · [宣传片制作说明](docs/trailer.md)
+## 游戏宣传片
+
+90 秒 · 720p · 中文字幕。播放器默认静音，点击音量图标可听到中文旁白和配乐。
+
+https://github.com/user-attachments/assets/7cb1b8b3-f37d-4839-83fe-a8f28db24e5f
+
+[下载 1080p 原片（MP4，67.3 MiB）](https://github.com/1byteone/seasonal-flight-atlas/raw/refs/heads/main/docs/screenshots/seasonal-flight-trailer.mp4) · [可编辑离线版（HTML）](public/trailer/index.html) · [宣传片制作说明](docs/trailer.md)
+
+## 游戏画面
 
 ![自由飞行桌面版](docs/screenshots/flight-desktop.png)
 
