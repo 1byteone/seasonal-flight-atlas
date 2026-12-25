@@ -7,6 +7,7 @@ import {
   Camera,
   Check,
   CircleHelp,
+  Clapperboard,
   Compass as CompassIcon,
   Download,
   Film,
@@ -26,7 +27,7 @@ import {
 import { atlasScenes } from './data/atlasScenes'
 import { PixelFaithfulVideo, type PixelFaithfulVideoHandle } from './components/PixelFaithfulVideo'
 import { ScenePreview } from './components/ScenePreview'
-import { Compass, Guide, Mark, Modal } from './components/FlightTools'
+import { Compass, Guide, Mark, Modal, Trailer } from './components/FlightTools'
 import { FlightCanvas, type FlightHandle } from './flight/FlightCanvas'
 import { GOAL, MIN_ZOOM, MAX_ZOOM, makeFlight, type Flight } from './flight/world'
 import { stampUrl, downloadCard, readBook, saveCard, type Postcard } from './flight/postcard'
@@ -56,7 +57,9 @@ function App() {
   const [cruising, setCruising] = useState(false)
   const [paused, setPaused] = useState(false)
   const [sound, setSound] = useState(false)
-  const [panel, setPanel] = useState<'guide' | 'book' | 'restart' | 'photo' | 'earned' | 'saved' | null>(null)
+  const [panel, setPanel] = useState<
+    'guide' | 'book' | 'restart' | 'photo' | 'earned' | 'saved' | 'trailer' | null
+  >(null)
   const [book, setBook] = useState(readBook)
   const [card, setCard] = useState<Postcard | null>(null)
   const [message, setMessage] = useState('')
@@ -100,7 +103,7 @@ function App() {
     setSound(false)
     setMessage('配乐加载失败，请稍后重试')
   }, [])
-  useMusic(scene.id, sound && (film ? playing : !paused && !panel), audioError)
+  useMusic(scene.id, sound && !panel && (film ? playing : !paused), audioError)
 
   const select = useCallback(
     (next: number) => {
@@ -133,7 +136,7 @@ function App() {
     return () => window.removeEventListener('keydown', key)
   }, [film, panel, index, select])
 
-  function open(which: 'book' | 'guide' | 'restart') {
+  function open(which: 'book' | 'guide' | 'restart' | 'trailer') {
     resume.current = film && playing
     if (film) video.current?.pause()
     setPanel(which)
@@ -187,6 +190,15 @@ function App() {
           </button>
         </nav>
         <div className="utils">
+          <button
+            className="trailer-button"
+            aria-label="观看宣传片"
+            title="观看宣传片（90 秒）"
+            onClick={() => open('trailer')}
+          >
+            <Clapperboard />
+            <span>宣传片</span>
+          </button>
           <button
             aria-pressed={sound}
             title={sound ? '关闭音乐' : '开启音乐'}
@@ -256,7 +268,7 @@ function App() {
             <PixelFaithfulVideo
               ref={video}
               scene={scene}
-              autoplay
+              autoplay={!panel}
               onSegmentEnd={() => select(index + 1)}
               onPlaybackChange={setPlaying}
             />
@@ -409,6 +421,7 @@ function App() {
           <ArrowRight />
         </button>
       </div>
+      {panel === 'trailer' && <Trailer close={close} />}
       {panel === 'guide' && (
         <Modal title="飞行指南" close={close}>
           <Guide />

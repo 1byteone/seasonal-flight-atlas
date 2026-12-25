@@ -153,7 +153,20 @@ function beacon(c: Ctx, f: Flight, route: number, view: Camera, t: number) {
   }
 }
 
-export function createPainter(canvas: HTMLCanvasElement, art: Art, route: number) {
+export function visibleBands(view: Camera) {
+  return {
+    start: Math.floor(view.top / BAND),
+    end: Math.floor(view.bottom / BAND),
+    needsDetail: view.z >= 1.35,
+  }
+}
+
+export function createPainter(
+  canvas: HTMLCanvasElement,
+  art: Art,
+  route: number,
+  prepared?: (band: number, detailed: boolean) => ImageBitmap | undefined,
+) {
   const c = canvas.getContext('2d')!
   const cache = new Map<number, HTMLCanvasElement>()
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -167,10 +180,8 @@ export function createPainter(canvas: HTMLCanvasElement, art: Art, route: number
     const ratio = canvas.width / WIDTH
     const height = canvas.height / ratio
     const view = camera(f, height)
-    const start = Math.floor(view.top / BAND),
-      end = Math.floor(view.bottom / BAND)
+    const { start, end, needsDetail } = visibleBands(view)
     const t = reduce.matches ? 0 : f.time
-    const needsDetail = view.z >= 1.35
     if (detailed !== needsDetail) {
       detailed = needsDetail
       for (const key of cache.keys()) release(key)
@@ -181,10 +192,14 @@ export function createPainter(canvas: HTMLCanvasElement, art: Art, route: number
     const scale = view.z * ratio
     const edge = (index: number) => Math.round((index * BAND - view.top) * scale)
     for (let i = start; i <= end; i++) {
-      if (!cache.has(i)) cache.set(i, terrain(art, route, i, detailed))
+      let band = cache.get(i) ?? prepared?.(i, detailed)
+      if (!band) {
+        band = terrain(art, route, i, detailed)
+        cache.set(i, band)
+      }
       // Align shared edges to output pixels to avoid alpha seams at fractional scales.
       c.drawImage(
-        cache.get(i)!,
+        band,
         -(view.left + MARGIN) * scale,
         edge(i),
         (WIDTH + MARGIN * 2) * scale,

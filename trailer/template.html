@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#10251f" />
+    <meta
+      name="description"
+      content="跟随一只白鸟，飞过八条水彩航线。《四季航迹 · 空中田野志》90 秒游戏宣传片。"
+    />
+    <title>四季航迹 · 空中田野志｜游戏宣传片</title>
+    <link rel="icon" href="data:," />
+    <!--styles-->
+  </head>
+  <body>
+    <noscript>打开 JavaScript 后即可播放《四季航迹》。</noscript>
+    <div id="app"></div>
+    <template id="shell">
+      <svg width="0" height="0" aria-hidden="true" style="position: absolute">
+        <defs>
+          <g id="i-play"><path d="M6 4 20 12 6 20Z" fill="currentColor" /></g>
+          <g id="i-pause" fill="currentColor"><path d="M6 4h3v16H6zM15 4h3v16h-3z" /></g>
+          <g id="i-sound"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8M19 5q7 7 0 14" /></g>
+          <g id="i-quiet"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6" /></g>
+          <g id="i-cc">
+            <rect x="2" y="4" width="20" height="16" rx="3" />
+            <path d="M10 10a2.45 2.45 0 1 0 0 4m8-4a2.45 2.45 0 1 0 0 4" />
+          </g>
+          <g id="i-full"><path d="M3 9V4h6M15 4h6v5M3 15v5h6m6 0h6v-5" /></g>
+          <g id="i-small"><path d="M3 9h6V4m6 0v5h6M3 15h6v5m6 0v-5h6" /></g>
+          <g id="i-repeat"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7" /></g>
+          <g id="i-pen"><path d="m4 15-1 6 6-1L21 8l-5-5ZM13 6l5 5" /></g>
+          <g id="i-arrow"><path d="M3 12h17m-6-6 6 6-6 6" /></g>
+        </defs>
+      </svg>
+      <header>
+        <h1>
+          <svg class="mark" viewBox="0 0 48 48" aria-hidden="true">
+            <circle cx="24" cy="24" r="22" fill="var(--paper)" stroke="none" />
+            <circle cx="31" cy="13" r="4" fill="#b25b39" stroke="none" />
+            <path
+              transform="rotate(-19 24 24)"
+              fill="var(--pine)"
+              stroke="none"
+              d="M23 22Q24 15 25 22C32 20 38 20 43 25L39 24L40 26Q35 24 26 26Q25 28 28 33Q24 35 20 33Q23 29 22 26Q13 24 8 26L9 24L5 25Q12 19 23 22Z"
+            />
+          </svg>
+          四季航迹<span>游戏宣传片</span>
+        </h1>
+        <button id="edit" aria-pressed="false" aria-controls="desk">
+          <svg viewBox="0 0 24 24"><use href="#i-pen" /></svg><span>编辑分镜</span>
+        </button>
+        <a class="game" href="https://seasonal-flight-atlas.vercel.app/"
+          >进入游戏<svg viewBox="0 0 24 24"><use href="#i-arrow" /></svg
+        ></a>
+      </header>
+      <main>
+        <section id="cinema" aria-label="宣传片播放器">
+          <div id="stage">
+            <canvas id="film" aria-label="四季航迹 · 空中田野志，水彩飞行游戏宣传片"></canvas>
+            <div id="bounds" hidden></div>
+            <div id="curtain" hidden>
+              <button id="watch">
+                <svg viewBox="0 0 24 24"><use href="#i-play" /></svg>播放宣传片
+              </button>
+              <a class="game" href="https://seasonal-flight-atlas.vercel.app/" hidden
+                >开始飞行<svg viewBox="0 0 24 24"><use href="#i-arrow" /></svg
+              ></a>
+            </div>
+            <div id="loading" role="status">正在展开画卷…</div>
+          </div>
+          <div id="transport" inert>
+            <div class="track">
+              <div id="ticks" aria-hidden="true"></div>
+              <input type="range" id="seek" min="0" max="90" step="0.01" value="0" aria-label="影片进度" />
+              <output id="hint" hidden></output>
+            </div>
+            <div class="controls">
+              <button id="play" aria-label="播放" title="播放（空格）">
+                <svg viewBox="0 0 24 24"><use href="#i-play" /></svg>
+              </button>
+              <div class="clock"><span id="time">00:00</span> / 01:30</div>
+              <span id="scene"></span>
+              <button id="mute" aria-label="静音" title="静音（M）">
+                <svg viewBox="0 0 24 24"><use href="#i-sound" /></svg>
+              </button>
+              <input type="range" id="volume" min="0" max="1" step="0.05" value="1" aria-label="音量" />
+              <select id="speed" aria-label="播放速度" title="播放速度">
+                <option value="0.5">0.5×</option>
+                <option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option>
+                <option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option>
+                <option value="2">2×</option>
+              </select>
+              <button id="cc" aria-label="中文字幕" aria-pressed="true" title="中文字幕（C）">
+                <svg viewBox="0 0 24 24"><use href="#i-cc" /></svg>
+              </button>
+              <button id="full" aria-label="全屏" title="全屏（F）">
+                <svg viewBox="0 0 24 24"><use href="#i-full" /></svg>
+              </button>
+            </div>
+          </div>
+          <div id="status" hidden role="status"></div>
+        </section>
+        <nav id="chapters" aria-label="跳转章节"></nav>
+        <aside id="desk" hidden aria-label="分镜编辑器">
+          <div class="bar">
+            <h2>分镜编辑</h2>
+            <button id="undo">撤销</button><button id="redo">重做</button>
+          </div>
+          <div class="bar">
+            <button id="library">＋ 素材</button><button id="addText">＋ 文字</button
+            ><button id="addShape">＋ 色带</button>
+          </div>
+          <label>当前图层<select id="layers"></select></label>
+          <div class="bar">
+            <button id="hide">隐藏</button><button id="raise">上移</button><button id="lower">下移</button
+            ><button id="remove">删除</button>
+          </div>
+          <div class="fields">
+            <label>入点（秒）<input id="from" type="number" step=".01" min="0" max="89.99" /></label>
+            <label>出点（秒）<input id="to" type="number" step=".01" min=".01" max="90" /></label>
+          </div>
+          <div class="bar">
+            <strong>关键帧</strong><button id="insert">添加帧</button><button id="drop">删除帧</button>
+          </div>
+          <div id="keys" class="bar"></div>
+          <div class="fields">
+            <label>时间（秒）<input id="moment" type="number" step=".01" min="0" max="90" /></label>
+            <label>宽度<input id="width" type="number" step="1" min="1" max="6000" /></label>
+            <label>中心 X<input id="x" type="number" step="1" min="-6000" max="6000" /></label>
+            <label>中心 Y<input id="y" type="number" step="1" min="-6000" max="6000" /></label>
+            <label>旋转（°）<input id="angle" type="number" step="1" min="-3600" max="3600" /></label>
+            <label>不透明度（%）<input id="opacity" type="number" step="1" min="0" max="100" /></label>
+          </div>
+          <label hidden>文字<input id="copy" maxlength="48" /></label>
+          <label hidden>填色<input type="color" id="color" /></label>
+          <small>选择图层后拖动画面即可移动。修改位置、宽度等属性时，会在当前时间写入关键帧。</small>
+          <details>
+            <summary>中文字幕</summary>
+            <label>选择旁白<select id="line"></select></label>
+            <label>字幕文字<input id="caption" maxlength="32" /></label>
+            <small>字幕修改不影响原声配音。</small>
+            <div class="bar"><button id="srt">导出字幕 SRT</button></div>
+          </details>
+          <div class="bar">
+            <button id="save">保存工程</button><button id="load">导入工程</button
+            ><button id="png">导出 PNG</button>
+          </div>
+          <input type="file" id="file" accept=".json,application/json" hidden />
+          <button id="offline">导出独立 HTML</button>
+          <small>离开前请先保存。仅支持本版工程 JSON。</small>
+        </aside>
+      </main>
+      <dialog id="gallery" aria-label="插画素材库">
+        <div class="bar">
+          <h2>插画素材</h2>
+          <select id="filter" aria-label="素材分类"></select>
+          <button id="dismiss">关闭</button>
+        </div>
+        <div id="sheets"></div>
+      </dialog>
+    </template>
+    <script id="project" type="application/json">
+      null
+    </script>
+    <!--data-->
+    <!--music-->
+    <!--script-->
+  </body>
+</html>

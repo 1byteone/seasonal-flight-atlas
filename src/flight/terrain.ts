@@ -4,12 +4,12 @@ import { BAND, MARGIN, WIDTH, hash, noise, randomIn, riverX, roadX } from './wor
 import { foliage, grasses, seedlings, water } from './details'
 
 const span = WIDTH + MARGIN * 2
-type Ctx = CanvasRenderingContext2D
+type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 export type Sprite = keyof typeof rects
 export type Art = {
-  atlas: HTMLImageElement
-  shadows: HTMLCanvasElement
-  brush: HTMLImageElement
+  atlas: HTMLImageElement | ImageBitmap
+  shadows: HTMLCanvasElement | ImageBitmap
+  brush: HTMLImageElement | ImageBitmap
   paper: HTMLImageElement
 }
 
@@ -265,8 +265,19 @@ function plant(c: Ctx, art: Art, route: number, band: number, detailed: boolean)
 }
 
 export function terrain(art: Art, route: number, band: number, detailed = false) {
-  const density = detailed ? 2 : 1
   const canvas = document.createElement('canvas')
+  paintTerrain(canvas, art, route, band, detailed)
+  return canvas
+}
+
+export function paintTerrain(
+  canvas: HTMLCanvasElement | OffscreenCanvas,
+  art: Art,
+  route: number,
+  band: number,
+  detailed: boolean,
+) {
+  const density = detailed ? 2 : 1
   canvas.width = span * density
   canvas.height = BAND * density
   const c = canvas.getContext('2d', { alpha: false })!
@@ -294,5 +305,4 @@ export function terrain(art: Art, route: number, band: number, detailed = false)
   c.globalAlpha = route === 1 ? 0.26 : 0.68
   c.fillStyle = c.createPattern(art.brush, 'repeat')!
   c.fillRect(-MARGIN, start, span, BAND)
-  return canvas
 }

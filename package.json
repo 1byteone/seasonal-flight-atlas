@@ -6,9 +6,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "prebuild": "npm run trailer:build",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "flight:assets": "node scripts/flight-assets.mjs",
+    "trailer:mix": "node scripts/mix-trailer.mjs",
+    "trailer:build": "node scripts/build-trailer.mjs",
+    "trailer:render": "npm run trailer:build && node scripts/render-trailer.mjs && npm run trailer:build",
+    "trailer:export": "node scripts/render-trailer.mjs --project",
+    "trailer:test": "node --test tests/trailer.test.mjs",
     "test": "node --experimental-strip-types --test tests/flight.test.mjs"
   },
   "dependencies": {
@@ -21,6 +27,7 @@
   },
   "devDependencies": {
     "@types/react": "^19.3.0",
-    "@types/react-dom": "^19.3.0"
+    "@types/react-dom": "^19.3.0",
+    "playwright-core": "^1.66.0"
   }
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 
 export function Compass({ angle }: { angle: number }) {
@@ -41,6 +41,47 @@ export function Compass({ angle }: { angle: number }) {
 
 export function Mark() {
   return <img className="mark" alt="" src="/flight/mark.svg" />
+}
+
+export function Trailer({ close }: { close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null)
+  const player = useRef<HTMLIFrameElement>(null)
+  const [ready, setReady] = useState(false)
+  useEffect(() => {
+    const dialog = ref.current!
+    dialog.showModal()
+    return () => dialog.close()
+  }, [])
+  useEffect(() => {
+    function handleMessage(event: MessageEvent) {
+      if (event.origin !== location.origin || event.source !== player.current?.contentWindow) return
+      if (event.data === 'seasonal-flight:close') close()
+      if (event.data === 'seasonal-flight:ready') {
+        setReady(true)
+        player.current?.focus()
+      }
+    }
+    window.addEventListener('message', handleMessage)
+    return () => window.removeEventListener('message', handleMessage)
+  }, [close])
+  return (
+    <dialog
+      ref={ref}
+      className="trailer-dialog"
+      aria-label="四季航迹宣传片"
+      onCancel={(event) => {
+        event.preventDefault()
+        close()
+      }}
+    >
+      <iframe ref={player} title="四季航迹宣传片" src="/trailer/index.html#game" allowFullScreen />
+      {!ready && (
+        <button onClick={close}>
+          返回游戏 <X />
+        </button>
+      )}
+    </dialog>
+  )
 }
 
 export function Modal({

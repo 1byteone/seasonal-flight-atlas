@@ -2,6 +2,8 @@
 
 跟随白鸟，沿八条水彩航线飞过河流、牧场和水田。穿过三个观测光圈，手帐就会收录一张当时的风景明信片。切换到「影像放映」可以观看对应的原片。
 
+[观看 90 秒宣传片（MP4）](docs/screenshots/seasonal-flight-trailer.mp4) · [下载可编辑的离线 HTML](public/trailer/index.html) · [宣传片制作说明](docs/trailer.md)
+
 ![自由飞行桌面版](docs/screenshots/flight-desktop.png)
 
 [白鸟动作与变焦演示](docs/screenshots/flight-motion.mp4) · [近景](docs/screenshots/flight-close.png) · [手帐邮票](docs/screenshots/flight-stamps.png) · [手机预览](docs/screenshots/flight-mobile.png) · [线上演示](https://seasonal-flight-atlas.vercel.app) · [GitHub](https://github.com/1byteone/seasonal-flight-atlas)
@@ -32,7 +34,7 @@ npm run dev
 - 同一条航线可反复收集，每三个观测点更新该航线的明信片。请先下载想保留的旧卡片。
 - 手帐使用当前浏览器的 localStorage。切换航线会保留本次会话中的飞行位置和缩放倍率，刷新页面会重置飞行位置、里程与倍率。
 - 「影像放映」保留 6 段原视频、8 个章节、缩略图悬停预览、进度拖动、暂停、重播和章节连播。左右方向键可切换章节。
-- 顶栏可切换音乐、查看飞行指南及访问仓库。
+- 点击顶栏的场记板图标观看宣传片。返回游戏会恢复原先的飞行或播放状态。顶栏还可切换音乐、查看飞行指南及访问仓库。
 
 ## 地图与素材
 

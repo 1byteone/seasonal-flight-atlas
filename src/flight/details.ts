@@ -1,6 +1,6 @@
 import { BAND, WIDTH, noise, randomIn, riverX } from './world'
 
-type Ctx = CanvasRenderingContext2D
+type Ctx = CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D
 const flower = ['#fff2bf', '#f8dfeb', '#ed8c43', '#f8d994', '#fff5a6', '#edd8e3', '#fff484', '#fff8ec']
 
 // Each cluster has a stable origin, including those straddling a band edge.
